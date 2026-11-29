@@ -1,6 +1,20 @@
 # 🏗️ Concrete Compressive Strength Predictor — User Guide
 
-A simple machine learning tool that predicts how strong a concrete mix will be (in MPa — MegaPascals) based on its ingredients and curing age.
+A machine learning tool that predicts the compressive strength of a concrete mix (in MPa) based on its ingredients and curing age. Available as a **live web app** and as a local Python script.
+
+---
+
+## 🌐 Live Web App (Recommended)
+
+The easiest way to use the predictor — no installation needed.
+
+> **URL:** `https://concrete-strength-predictor.streamlit.app`
+> *(Link goes live after deployment via Streamlit Community Cloud)*
+
+1. Open the URL in any browser
+2. Enter your concrete mix values using the input fields
+3. Click **"Predict Compressive Strength"**
+4. Read the result — MPa value, strength classification, and feature importance chart
 
 ---
 
@@ -8,98 +22,50 @@ A simple machine learning tool that predicts how strong a concrete mix will be (
 
 ```
 ML Project/
-├── concrete_data.csv       ← the dataset (1030 concrete mix samples)
-├── model.py                ← trains the model and generates plots
-├── predict.py              ← use this to make your own predictions
-├── model/                  ← saved model files (created after training)
+├── app.py                  ← Streamlit web app (the GUI)
+├── model.py                ← Training pipeline (run once to train)
+├── predict.py              ← Simple command-line predictor
+├── concrete_data.csv       ← Dataset (1030 samples)
+├── requirements.txt        ← Library list for deployment
+├── model/                  ← Saved model files
 │   ├── rf_model.joblib
 │   ├── scaler.joblib
 │   └── feature_names.joblib
-└── plots/                  ← charts and graphs (created after training)
-    ├── strength_distribution.png
-    ├── correlation_heatmap.png
-    └── actual_vs_predicted.png
+└── plots/                  ← Generated charts
 ```
 
 ---
 
-## ⚙️ Step 1 — Install Required Libraries
+## ⚙️ Local Setup (Run on Your Computer)
 
-Open your terminal (Command Prompt or PowerShell) and run:
+### Step 1 — Install libraries
 
 ```bash
-pip install pandas numpy matplotlib scikit-learn joblib
+pip install pandas numpy matplotlib scikit-learn joblib streamlit
 ```
 
-You only need to do this **once**.
-
----
-
-## 🏋️ Step 2 — Train the Model
-
-Run the training script:
+### Step 2 — Train the model (once only)
 
 ```bash
 python model.py
 ```
 
-This will:
-- Load the dataset from `concrete_data.csv`
-- Show statistics about the data
-- Train a Random Forest model on 80% of the data
-- Evaluate it on the remaining 20%
-- Print accuracy metrics (R², MAE, RMSE) in the terminal
-- Save plots to the `plots/` folder
-- Save the trained model to the `model/` folder
+This generates the saved model files in `model/` and charts in `plots/`.
 
-> **You only need to run this once.** After training, the model is saved and ready.
+### Step 3A — Run the web app locally
 
----
-
-## 🔮 Step 3 — Make a Prediction
-
-Open `predict.py` in any text editor (Notepad, VS Code, etc.).
-
-At the top of the file, you will see:
-
-```python
-cement             = 300.0   # kg/m³
-slag               = 50.0    # kg/m³
-fly_ash            = 100.0   # kg/m³
-water              = 180.0   # kg/m³
-superplasticizer   = 10.0    # kg/m³
-coarse_aggregate   = 970.0   # kg/m³
-fine_aggregate     = 780.0   # kg/m³
-age                = 28      # days
+```bash
+streamlit run app.py
 ```
 
-**Change these numbers** to match the concrete mix you want to test, then save the file and run:
+Your browser will open automatically at `http://localhost:8501`. Use the sliders and inputs to enter a mix and click **Predict**.
+
+### Step 3B — Or use the command-line predictor
+
+Open `predict.py`, edit the ingredient values at the top, then:
 
 ```bash
 python predict.py
-```
-
-### Example Output
-
-```
-=======================================================
-   CONCRETE COMPRESSIVE STRENGTH PREDICTOR
-=======================================================
-
-  Input Summary:
-    Cement                    300.0  kg/m³
-    Slag                       50.0  kg/m³
-    Fly Ash                   100.0  kg/m³
-    Water                     180.0  kg/m³
-    Superplasticizer           10.0  kg/m³
-    Coarse Aggregate          970.0  kg/m³
-    Fine Aggregate            780.0  kg/m³
-    Age                          28  days
-
-  ► Predicted Compressive Strength: 36.47 MPa
-  ► Classification: Normal Strength (20–40 MPa) — suitable for general construction
-
-=======================================================
 ```
 
 ---
@@ -109,13 +75,13 @@ python predict.py
 | Input | Unit | Typical Range | What it is |
 |---|---|---|---|
 | Cement | kg/m³ | 100 – 540 | Main binding ingredient |
-| Slag | kg/m³ | 0 – 360 | Industrial by-product that improves strength |
-| Fly Ash | kg/m³ | 0 – 200 | Coal combustion residue, reduces water need |
-| Water | kg/m³ | 120 – 250 | Activates the cement; less = stronger |
-| Superplasticizer | kg/m³ | 0 – 32 | Chemical additive for workability |
+| Slag | kg/m³ | 0 – 360 | Industrial by-product, improves strength |
+| Fly Ash | kg/m³ | 0 – 200 | Coal residue, reduces water need |
+| Water | kg/m³ | 120 – 250 | Less water = stronger concrete |
+| Superplasticizer | kg/m³ | 0 – 32 | Chemical for workability |
 | Coarse Aggregate | kg/m³ | 800 – 1145 | Gravel / crushed stone |
 | Fine Aggregate | kg/m³ | 594 – 993 | Sand |
-| Age | days | 1, 3, 7, 28, 90 … | How long the concrete has cured |
+| Age | days | 1 – 365 | Curing time |
 
 ---
 
@@ -123,39 +89,54 @@ python predict.py
 
 | Predicted Strength | Grade | Typical Use |
 |---|---|---|
-| < 20 MPa | Low Strength | Non-structural (pavements, fill) |
-| 20 – 40 MPa | Normal Strength | Residential & general construction |
-| 40 – 60 MPa | High Strength | Bridges, high-rise buildings |
-| > 60 MPa | Very High Strength | Specialized structural engineering |
+| < 20 MPa | Low Strength | Non-structural (garden walls, fill) |
+| 20–40 MPa | Normal Strength | Houses, schools, general construction |
+| 40–60 MPa | High Strength | Bridges, high-rise buildings |
+| > 60 MPa | Very High Strength | Dams, specialized engineering |
 
 ---
 
-## 🔍 Understanding the Plots
+## 🔍 Web App Features
 
-After running `model.py`, open the `plots/` folder:
+- **Number inputs** for all 8 ingredients with valid range hints
+- **Instant prediction** on button click
+- **Strength gauge** — visual bar showing where the prediction falls
+- **Feature importance chart** — shows which ingredients matter most
+- **Classification card** — explains what the grade means in practice
 
-| Plot | What it shows |
-|---|---|
-| `strength_distribution.png` | How strength is spread across all 1030 samples |
-| `correlation_heatmap.png` | Which ingredients are most related to strength |
-| `actual_vs_predicted.png` | How closely predictions match the real values (dots near the red line = good) |
+---
+
+## 🐙 GitHub Repository
+
+```
+https://github.com/kobiOGUA/concrete-strength-predictor
+```
+
+Clone with:
+```bash
+git clone https://github.com/kobiOGUA/concrete-strength-predictor.git
+cd concrete-strength-predictor
+pip install -r requirements.txt
+python model.py
+streamlit run app.py
+```
 
 ---
 
 ## ❓ Common Questions
 
-**Q: What does MPa mean?**
-A: MegaPascal — the unit for measuring compressive strength. The higher the number, the stronger the concrete.
+**Q: Do I need to run model.py before the web app?**
+A: Yes — once. The saved model files in `model/` are needed. They are already included in the GitHub repo so if you cloned it, you can skip this step.
 
-**Q: What is R² Score?**
-A: A score from 0 to 1. Closer to 1.0 = the model explains the data very well. Above 0.85 is considered good for this type of prediction.
+**Q: What is MPa?**
+A: MegaPascal — the unit for compressive strength. Higher = stronger concrete.
+
+**Q: What is R² = 0.882?**
+A: The model explains 88.2% of the variation in strength. Above 0.85 is excellent for this type of prediction.
 
 **Q: Can I use my own data?**
-A: Yes! Replace the contents of `concrete_data.csv` with your own data, keeping the same column names, then re-run `model.py`.
-
-**Q: Do I need an internet connection?**
-A: No. After the initial library install, everything runs fully offline.
+A: Yes — replace `concrete_data.csv` with your own (same column names) and re-run `model.py`.
 
 ---
 
-*Built with Python · pandas · NumPy · Matplotlib · scikit-learn*
+*Built with Python · pandas · NumPy · Matplotlib · scikit-learn · Streamlit*
