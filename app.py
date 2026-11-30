@@ -196,6 +196,38 @@ st.markdown("""
         color: #7090B0 !important;
     }
 
+    /* ── Number input step buttons (+/−) — all states ── */
+    .stNumberInput button {
+        color: #2C2C2C !important;
+        background-color: #EEEEEE !important;
+        border: 1px solid #CCCCCC !important;
+    }
+    .stNumberInput button:hover {
+        color: #FFFFFF !important;
+        background-color: #2E4A7A !important;
+        border-color: #2E4A7A !important;
+    }
+    .stNumberInput button:active,
+    .stNumberInput button:focus {
+        color: #FFFFFF !important;
+        background-color: #1C2951 !important;
+        border-color: #1C2951 !important;
+    }
+    /* Icons inside the step buttons */
+    .stNumberInput button svg,
+    .stNumberInput button svg path {
+        fill: currentColor !important;
+        stroke: currentColor !important;
+    }
+
+    /* ── Input focus ring ── */
+    .stNumberInput input:focus {
+        border-color: #2E4A7A !important;
+        box-shadow: 0 0 0 2px rgba(46,74,122,0.25) !important;
+        color: #2C2C2C !important;
+        background-color: #FFFFFF !important;
+    }
+
     /* ── Predict button ── */
     .stButton > button[kind="primary"] {
         background-color: #1C2951 !important;
