@@ -1,9 +1,25 @@
+import os
+import sys
+import subprocess
 import streamlit as st
 import numpy as np
 import pandas as pd
-import joblib
-import os
-import matplotlib
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+try:
+    import joblib
+    import sklearn
+    import matplotlib
+except ModuleNotFoundError:
+    req_path = os.path.join(BASE_DIR, "requirements.txt")
+    subprocess.check_call(
+        [sys.executable, "-m", "pip", "install", "--no-cache-dir", "-r", req_path]
+    )
+    import joblib
+    import sklearn
+    import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
@@ -15,8 +31,7 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# ── Paths & Cached Loaders ─────────────────────────────────────
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# ── Cached Loaders ─────────────────────────────────────────────
 
 @st.cache_resource
 def load_model():
